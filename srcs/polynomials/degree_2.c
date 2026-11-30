@@ -26,7 +26,6 @@ int		degree_two(t_ast_chain *ast)
 	float det = b * b - 4 * a * c;
 	if (det > 0)
 	{
-		printf("a:%g b:%g c:%g\n", a, b, c);
 		float x1 = (-b - sqrt(det)) / (2 * a);
 		float x2 = (-b + sqrt(det)) / (2 * a);
 		printf("Discriminant is strictly positive, the two solutions are:\n");
@@ -47,6 +46,7 @@ int		degree_two(t_ast_chain *ast)
 
 		printf("Discriminant is strictly negative, the two complex solutions are:\n");
 
+		// bonus: simplify fractions
 		// simplify
 		int gcd = 1;
 		for (int i = 1; i <= abs(div); i++) {
