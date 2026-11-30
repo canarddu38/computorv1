@@ -2,6 +2,10 @@
 #include "ast.h"
 #include "resolution.h"
 
+#ifdef USE_BONUS
+	#include "bonus.h"
+#endif
+
 int	resolve(char *equation)
 {
 	int 		degree = 0;
@@ -12,10 +16,14 @@ int	resolve(char *equation)
 	// process polynomial equation
 	if (parse_polynomial(equation, ast) == false)
 		return 1;
-	
+
 	simplify_equation(&ast, &degree);
 	resolve_polynomial(ast, degree);
-	
+
+	#ifdef USE_BONUS
+	visualize_graph(ast, degree);
+	#endif
+
 	cleanup_ast_chain(&ast);
 	return 0;
 }
@@ -35,7 +43,7 @@ int	main(int argc, char **argv)
 
 		while (stdin_buf[read_size - 1] == '\n' && read_size > 0)
 			stdin_buf[read_size-- - 1] = '\0';
-		
+
 		return resolve(stdin_buf);
 	}
 	else if (argc == 2)

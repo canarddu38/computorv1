@@ -7,6 +7,9 @@ C_FLAGS			= -Wall -Wextra -Werror -Iinclude
 
 all: $(NAME)
 
+bonus: C_FLAGS += -DUSE_BONUS
+bonus: re
+
 $(NAME): $(O_FILES)
 	@mkdir -p $(OBJ_DIR)
 	$(CC) $(C_FLAGS) $^ -o $@
@@ -23,4 +26,4 @@ fclean: clean
 
 re: fclean all
 
-.PHONY: all clean fclean re
+.PHONY: all clean fclean re bonus

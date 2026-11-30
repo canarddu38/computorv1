@@ -1,14 +1,32 @@
 #include "resolution.h"
 
+static float	coefficient_for_degree(t_ast_chain *ast, int exponent)
+{
+	while (ast)
+	{
+		if (ast->x.exp_p == exponent)
+			return (ast->a);
+		ast = ast->next;
+	}
+	return (0);
+}
+
 int		degree_two(t_ast_chain *ast)
 {
-	float a = ast->next->next->a;
-	float b = ast->next->a;
-	float c = ast->a;
+	float a = coefficient_for_degree(ast, 2);
+	float b = coefficient_for_degree(ast, 1);
+	float c = coefficient_for_degree(ast, 0);
+
+	if (a == 0)
+	{
+		printf("Division by zero, no quadratic solution\n");
+		return (false);
+	}
 
 	float det = b * b - 4 * a * c;
 	if (det > 0)
 	{
+		printf("a:%g b:%g c:%g\n", a, b, c);
 		float x1 = (-b - sqrt(det)) / (2 * a);
 		float x2 = (-b + sqrt(det)) / (2 * a);
 		printf("Discriminant is strictly positive, the two solutions are:\n");

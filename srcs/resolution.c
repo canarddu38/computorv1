@@ -20,7 +20,7 @@ int	resolve_polynomial(t_ast_chain *ast, int degree)
 	}
 
 	// add a const a=0 to equation if no const yet
-	if (ast->x.exp_p != 0) 
+	if (ast->x.exp_p != 0)
 	{
 		t_ast_chain new = {.a=0, .x={.exp_p=0}, .next=ast};
 		ast = &new;
@@ -29,14 +29,14 @@ int	resolve_polynomial(t_ast_chain *ast, int degree)
 	printf("Reduced form: ");
 	while (current)
 	{
-		printf("%g * X^%d", (current->a < 0)?-current->a:current->a, current->x.exp_p);
+		printf("%c%g * X^%d", (current == ast && current->a < 0)?'-':'\0', (current->a < 0)?-current->a:current->a, current->x.exp_p);
 		if (current->next && current->next->a >= 0)
 			printf(" + ");
 		else if (current->next && current->next->a < 0)
 			printf(" - ");
 		current = current->next;
 	}
-	
+
 	printf(" = 0\n");
 	if (degree > 0)
 		printf("Polynomial degree: %d\n", degree);
