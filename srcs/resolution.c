@@ -1,12 +1,14 @@
 #include "resolution.h"
 
-static int (*resolution_table[])(t_ast_chain*) = {
+static int (*resolution_table[])(t_ast_chain*, t_solutions*) = {
 	degree_zero,
 	degree_one,
-    degree_two
+    degree_two,
+    degree_three
 };
 
-int	resolve_polynomial(t_ast_chain *ast, int degree)
+int	resolve_polynomial(t_ast_chain *ast, int degree,
+	t_solutions *solutions)
 {
 	t_ast_chain *current = ast;
 	int max_handled_degree = sizeof(resolution_table) / sizeof(resolution_table[0]);
@@ -46,5 +48,5 @@ int	resolve_polynomial(t_ast_chain *ast, int degree)
 		return false;
 	}
 
-	return (resolution_table[degree](ast));
+	return (resolution_table[degree](ast, solutions));
 }

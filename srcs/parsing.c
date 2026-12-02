@@ -1,144 +1,178 @@
 #include "ast.h"
+#include <limits.h>
 
-#define CHARSET_NB				"0123456789."
-#define CHARSET_OP				"+-"
-#define CHARSET_SPACE			" \t\n\r\v\f"
-#define CHARSET_INNER_FORM_OP	"*"
-#define CHARSET_EQUATION_SEP	"="
+#define CHARSET_SPACE " \t\n\r\v\f"
 
-static int	skip_characters(char *str, int *i, char *charset)
+static void skip_spaces(const char *str, int *i)
 {
-	int start_i = *i;
-	while (str[*i] && strchr(charset, str[*i]) != 0)
+	while (str[*i] && strchr(CHARSET_SPACE, str[*i]))
 		(*i)++;
-	return (*i - start_i);
 }
 
-static float	extract_nb(char *str, int *i)
+static int is_digit(char c)
 {
-	float nb = atof(str + *i);
-	int not_decimal_yet = 0;
-	while (str[*i] && ((str[*i] >= '0' && str[*i] <= '9') || (str[*i] == '.' && not_decimal_yet++ == 0)))
-		(*i)++;
-	return nb;
+	return (c >= '0' && c <= '9');
 }
 
-static char	extract_char(char *str, int *i, char *charset)
+static int parse_number(const char *str, int *i, float *number)
 {
-	char *ptr = strchr(charset, str[*i]);
-	return (ptr?ptr[0 & (*i)++]:'\0');
-}
+	float value = 0;
+	float scale = 0.1f;
+	int digits = 0;
 
-int	parse_polynomial(char *equation_str, t_ast_chain *current)
-{
-
-	int				i=0;
-	t_ast_chain		*top = current;
-	int				is_right_term = false;
-	int				polynomial_form_count = 0;
-
-	current->next = 0;
-	while (equation_str[i])
+	while (is_digit(str[*i]))
 	{
-		// skip spaces
-		skip_characters(equation_str, &i, CHARSET_SPACE);
+		value = value * 10 + str[*i] - '0';
+		(*i)++;
+		digits++;
+	}
+	if (str[*i] == '.')
+	{
+		(*i)++;
+		if (!is_digit(str[*i]))
+			return (false);
+		while (is_digit(str[*i]))
+		{
+			value += (str[*i] - '0') * scale;
+			scale *= 0.1f;
+			(*i)++;
+			digits++;
+		}
+	}
+	if (!digits)
+		return (false);
+	*number = value;
+	return (true);
+}
 
+static int parse_term(const char *str, int *i, float *coefficient,
+	int *exponent)
+{
+	float number = 0;
+	int has_number;
+
+	skip_spaces(str, i);
+	has_number = parse_number(str, i, &number);
+	skip_spaces(str, i);
+	if (str[*i] == '*')
+	{
+		if (!has_number)
+			return (false);
+		(*i)++;
+		skip_spaces(str, i);
+		if (str[*i] != 'X')
+			return (false);
+	}
+	if (str[*i] == 'X')
+	{
+		(*i)++;
+		*coefficient = has_number ? number : 1;
+		*exponent = 1;
+		skip_spaces(str, i);
+		if (str[*i] == '^')
+		{
+			(*i)++;
+			skip_spaces(str, i);
+			if (!is_digit(str[*i]))
+				return (false);
+			*exponent = 0;
+			while (is_digit(str[*i]))
+			{
+				if (*exponent > (INT_MAX - (str[*i] - '0')) / 10)
+					return (false);
+				*exponent = *exponent * 10 + str[*i] - '0';
+				(*i)++;
+			}
+		}
+		return (true);
+	}
+	if (!has_number)
+		return (false);
+	*coefficient = number;
+	*exponent = 0;
+	return (true);
+}
+
+int parse_polynomial(char *equation_str, t_ast_chain *current)
+{
+	int i = 0;
+	int is_right_term = false;
+	int need_term = true;
+	t_ast_chain *top = current;
+
+	memset(current, 0, sizeof(*current));
+	while (1)
+	{
+		char sign = '+';
+		float coefficient;
+		int exponent;
+
+		skip_spaces(equation_str, &i);
 		if (!equation_str[i])
 			break;
-
-		// new chain
-		if (polynomial_form_count > 0)
+		if (equation_str[i] == '=' && !is_right_term)
 		{
-			current->next = (t_ast_chain *)calloc(1, sizeof(t_ast_chain));
+			if (need_term)
+				goto error;
+			current->next = calloc(1, sizeof(t_ast_chain));
 			if (!current->next)
 			{
-				log(1, "Failed to allocate memory for ast chain\n");
 				cleanup_ast_chain(&top);
-				return 1;
+				return (false);
 			}
 			current = current->next;
-		}
-
-		// check if = separator
-		char operator = '\0';
-		if (!is_right_term && extract_char(equation_str, &i, CHARSET_EQUATION_SEP))
-		{
 			is_right_term = true;
-			skip_characters(equation_str, &i, CHARSET_SPACE);
+			need_term = true;
+			i++;
+			continue;
 		}
-		else
-		{
-			// extract operator on a
-			operator = extract_char(equation_str, &i, CHARSET_OP);
-			if (!operator && polynomial_form_count > 0) // operator missing
-				goto error;
-		}
-
-		skip_characters(equation_str, &i, CHARSET_SPACE);
-
-		
-		// extract a
-		if (!equation_str[i] || !strchr(CHARSET_NB, equation_str[i])) // nan
+		if (equation_str[i] == '+' || equation_str[i] == '-')
+			sign = equation_str[i++];
+		else if (!need_term)
 			goto error;
-		
-		current->a = extract_nb(equation_str, &i);
-
-		// apply negative if substraction
-		if ((operator == '-' && !is_right_term) || is_right_term)
-			current->a = -current->a;
-
-		// space
-		skip_characters(equation_str, &i, CHARSET_SPACE);
-
-		if (!equation_str[i])
-			break;
-
-		// extract inner a * X^P form operator
-		char mul_op = extract_char(equation_str, &i, CHARSET_INNER_FORM_OP);
-		if (mul_op && mul_op != '*') // invalid operator
+		if (!parse_term(equation_str, &i, &coefficient, &exponent))
 			goto error;
-
-		// space
-		skip_characters(equation_str, &i, CHARSET_SPACE);
-
-		// verify format of X^ if exists
-		if (extract_char(equation_str, &i, "X"))
+		if (sign == '-')
+			coefficient = -coefficient;
+		if (is_right_term)
+			coefficient = -coefficient;
+		current->a = coefficient;
+		current->x.exp_p = exponent;
+		need_term = false;
+		skip_spaces(equation_str, &i);
+		if (equation_str[i] && equation_str[i] != '+'
+			&& equation_str[i] != '-' && equation_str[i] != '=')
+			goto error;
+		if (equation_str[i] == '+' || equation_str[i] == '-')
 		{
-			if (!extract_char(equation_str, &i, "^"))
-				goto error;
-
-			if (!equation_str[i] || !strchr(CHARSET_NB, equation_str[i])) // nan
-				goto error;
-			
-			// extract P
-			current->x.exp_p = extract_nb(equation_str, &i);
+			current->next = calloc(1, sizeof(t_ast_chain));
+			if (!current->next)
+			{
+				cleanup_ast_chain(&top);
+				return (false);
+			}
+			current = current->next;
+			need_term = true;
 		}
-		
-		polynomial_form_count++;
 	}
-	if (!is_right_term)
+	if (!is_right_term || need_term)
 		goto error;
-
-	return true;
+	return (true);
 
 error:
-	log(1, "Invalid polynomial form: need to be in the form:\n       a * X^P + b * X^K ... = a * X^P + b * X^K ...");
-	
-	// cleanup
+	log(1, "Invalid polynomial form: expected terms like 5, X, 4*X, or X^2 on both sides of one '='\n");
 	cleanup_ast_chain(&top);
-
-	return false;
+	return (false);
 }
 
-void	simplify_equation(t_ast_chain **ast, int *degree)
+void simplify_equation(t_ast_chain **ast, int *degree)
 {
-	t_ast_chain	*current;
-	t_ast_chain	*cmp;
-	t_ast_chain	*prev;
-	t_ast_chain	*sorted;
-	t_ast_chain	*next;
+	t_ast_chain *current;
+	t_ast_chain *cmp;
+	t_ast_chain *prev;
+	t_ast_chain *sorted;
+	t_ast_chain *next;
 
-	// simplify
 	current = *ast;
 	*degree = 0;
 	while (current)
@@ -164,7 +198,6 @@ void	simplify_equation(t_ast_chain **ast, int *degree)
 		current = current->next;
 	}
 
-	// remove zero coefficients
 	current = *ast;
 	prev = NULL;
 	while (current)
@@ -183,7 +216,6 @@ void	simplify_equation(t_ast_chain **ast, int *degree)
 		current = next;
 	}
 
-	// sort
 	sorted = NULL;
 	current = *ast;
 	while (current)
@@ -205,6 +237,5 @@ void	simplify_equation(t_ast_chain **ast, int *degree)
 		*degree = max(current->x.exp_p, *degree);
 		current = next;
 	}
-
 	*ast = sorted;
 }

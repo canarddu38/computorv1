@@ -1,8 +1,8 @@
 #ifndef BONUS_H
 #define BONUS_H
 
-#include "ast.h"
+#include "resolution.h"
 
-void	visualize_graph(t_ast_chain *expr, int degree);
+void	visualize_graph(t_ast_chain *expr, const t_solutions *solutions);
 
 #endif

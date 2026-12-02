@@ -6,6 +6,10 @@
 
 ## Features
 ### Bonuses
-- [ ] Fraction simplification
-- [ ] Display expressions as ascii graph
+- [x] Free Form entry
+---
+- [x] Fraction simplification
+- [x] Display expressions as ascii graph
+- [x] Display calculation steps
+- [x] Display mathematical expressions using unicode chars
 - [ ]

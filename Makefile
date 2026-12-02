@@ -5,6 +5,9 @@ C_FILES			= $(shell find $(SRCS_DIR) -type f -name "*.c")
 O_FILES			= $(C_FILES:$(SRCS_DIR)/%.c=$(OBJ_DIR)/%.o)
 C_FLAGS			= -Wall -Wextra -Werror -Iinclude
 
+# bonus math symbols
+C_FLAGS			+= -DUSE_UNICODE
+
 all: $(NAME)
 
 bonus: C_FLAGS += -DUSE_BONUS

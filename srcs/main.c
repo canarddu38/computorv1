@@ -9,6 +9,7 @@
 int	resolve(char *equation)
 {
 	int 		degree = 0;
+	t_solutions	solutions = {{0}, 0};
 	t_ast_chain	*ast = calloc(1, sizeof(t_ast_chain));
 	if (!ast)
 		return 1;
@@ -18,10 +19,10 @@ int	resolve(char *equation)
 		return 1;
 
 	simplify_equation(&ast, &degree);
-	resolve_polynomial(ast, degree);
+	resolve_polynomial(ast, degree, &solutions);
 
 	#ifdef USE_BONUS
-	visualize_graph(ast, degree);
+	visualize_graph(ast, &solutions);
 	#endif
 
 	cleanup_ast_chain(&ast);
