@@ -56,13 +56,11 @@ int	resolve_polynomial(t_ast_chain *ast, int degree,
 	printf("Reduced form: ");
 	while (current)
 	{
-		#ifdef USE_BONUS
-			#ifdef USE_UNICODE
-			const char *symbol = get_exp_unicode_symbol(current->x.exp_p);
-			printf("%c%g%s%s", (current == ast && current->a < 0)?'-':'\0', (current->a < 0)?-current->a:current->a, symbol?" * ":"", symbol?symbol:" ");
-			#else
-			printf("%c%g * X^%d", (current == ast && current->a < 0)?'-':'\0', (current->a < 0)?-current->a:current->a, current->x.exp_p);
-			#endif
+		#ifdef USE_UNICODE
+		const char *symbol = get_exp_unicode_symbol(current->x.exp_p);
+		printf("%c%g%s%s", (current == ast && current->a < 0)?'-':'\0', (current->a < 0)?-current->a:current->a, symbol?" * ":"", symbol?symbol:" ");
+		#else
+		printf("%c%g * X^%d", (current == ast && current->a < 0)?'-':'\0', (current->a < 0)?-current->a:current->a, current->x.exp_p);
 		#endif
 		if (current->next && current->next->a >= 0)
 			printf(" + ");

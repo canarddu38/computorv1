@@ -30,6 +30,8 @@ static int close_to_zero(float a, float b, float c, float d, float x, float valu
 
 static int add_root(float *roots, int count, float root)
 {
+	if (root == 0)
+		root = 0;
 	for (int i = 0; i < count; i++)
 		if (absolute(roots[i] - root) <= 0.0001f * (absolute(root) + 1))
 			return (count);
@@ -134,7 +136,8 @@ static int find_real_roots(float a, float b, float c, float d, float *roots)
 		if (i + 1 < point_count)
 		{
 			float next_value = evaluate(a, b, c, d, points[i + 1]);
-			if ((value < 0) != (next_value < 0))
+			if (value != 0 && next_value != 0
+				&& (value < 0) != (next_value < 0))
 				root_count = add_root(roots, root_count, bisect_root(a, b, c, d, points[i], points[i + 1]));
 		}
 	}
