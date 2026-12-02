@@ -1,4 +1,5 @@
 #include "resolution.h"
+#include "complex_format.h"
 
 static float	coefficient_for_degree(t_ast_chain *ast, int exponent)
 {
@@ -64,27 +65,8 @@ int		degree_two(t_ast_chain *ast, t_solutions *solutions)
 	}
 	else if (det < 0)
 	{
-		int div = 2 * a;
-		int real = -b;
-		int imag = (int)sqrt(-det);
-
 		printf("Discriminant is strictly negative, the two complex solutions are:\n");
-
-		// bonus: simplify fractions
-		// simplify
-		int gcd = 1;
-		for (int i = 1; i <= abs(div); i++) {
-			if (real % i == 0 && imag % i == 0 && div % i == 0) {
-				gcd = i;
-			}
-		}
-
-		real /= gcd;
-		imag /= gcd;
-		div /= gcd;
-
-		printf("%d/%d + %di/%d\n", real, div, imag, div);
-		printf("%d/%d - %di/%d\n", real, div, imag, div);
+		print_complex_pair(-b / (2 * a), sqrt(-det) / (2 * a));
 	}
 	return true;
 }

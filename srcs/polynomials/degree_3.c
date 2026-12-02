@@ -1,4 +1,5 @@
 #include "resolution.h"
+#include "complex_format.h"
 
 static float coefficient_for_degree(t_ast_chain *ast, int exponent)
 {
@@ -47,6 +48,7 @@ static float bisect_root(float a, float b, float c, float d, float left, float r
 
 		if (middle_value == 0)
 			return (middle);
+
 		if ((left_value < 0) == (middle_value < 0))
 		{
 			left = middle;
@@ -89,9 +91,27 @@ static int find_real_roots(float a, float b, float c, float d, float *roots)
 	bound += max_ratio;
 	if (critical_det >= 0)
 	{
+		#ifdef USE_BONUS
+			#ifdef USE_UNICODE
+			printf("Δ = √%g\n", critical_det);
+			printf("Δ = %g\n", sqrt(critical_det));
+			printf("---\n");
+			printf("x1, x2 = (-2 * b ± Δ) / (6 * a)\n");
+			printf("x1, x2 = (%g ± %g) / %g\n", -2 * b, critical_det, 6 * a);
+			#else
+			printf("det = sqrt(%g)\n", critical_det);
+			printf("det = %g\n", sqrt(critical_det));
+			printf("---\n");
+			printf("x1, x2 = (-2 * b +- det) / (6 * a)\n");
+			printf("x1, x2 = (%g +- %g) / %g\n", -2 * b, critical_det, 6 * a);
+			#endif
+		#endif
+
 		float delta = sqrt(critical_det);
 		critical[critical_count++] = (-2 * b - delta) / (6 * a);
 		critical[critical_count++] = (-2 * b + delta) / (6 * a);
+
+		// sort roots
 		if (critical[1] < critical[0])
 		{
 			float temp = critical[0];
@@ -115,8 +135,7 @@ static int find_real_roots(float a, float b, float c, float d, float *roots)
 		{
 			float next_value = evaluate(a, b, c, d, points[i + 1]);
 			if ((value < 0) != (next_value < 0))
-				root_count = add_root(roots, root_count,
-					bisect_root(a, b, c, d, points[i], points[i + 1]));
+				root_count = add_root(roots, root_count, bisect_root(a, b, c, d, points[i], points[i + 1]));
 		}
 	}
 	sort_roots(roots, root_count);
@@ -141,19 +160,17 @@ int degree_three(t_ast_chain *ast, t_solutions *solutions)
 	solutions->root_count = root_count;
 	for (int i = 0; i < root_count; i++)
 		solutions->roots[i] = roots[i];
+
 	if (root_count == 1)
 	{
 		float pair_sum = roots[0] + b / a;
 		float pair_real = -pair_sum / 2;
-		float pair_imag_sq = c / a + roots[0] * pair_sum
-			- pair_real * pair_real;
-
+		float pair_imag_sq = c / a + roots[0] * pair_sum - pair_real * pair_real;
 		if (pair_imag_sq > 0)
 		{
 			printf("One real solution and two complex solutions:\n");
 			printf("%g\n", roots[0]);
-			printf("%g + %gi\n", pair_real, sqrt(pair_imag_sq));
-			printf("%g - %gi\n", pair_real, sqrt(pair_imag_sq));
+			print_complex_pair(pair_real, sqrt(pair_imag_sq));
 		}
 		else
 		{

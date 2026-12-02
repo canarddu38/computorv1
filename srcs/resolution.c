@@ -7,6 +7,31 @@ static int (*resolution_table[])(t_ast_chain*, t_solutions*) = {
     degree_three
 };
 
+#ifdef USE_UNICODE
+
+const char	*get_exp_unicode_symbol(int exp)
+{
+	static char		buf[4] = "X^0";
+	switch(exp)
+	{
+		case 0:			return 0;
+		case 1:			return "X";
+		case 2:			return "X²";
+		case 3:			return "X³";
+		case 4:			return "X⁴";
+		case 5:			return "X⁵";
+		case 6:			return "X⁶";
+		case 7:			return "X⁷";
+		case 8:			return "X⁸";
+		case 9:			return "X⁹";
+
+	}
+	buf[2] = '0' + (exp % 10);
+	return buf;
+}
+
+#endif
+
 int	resolve_polynomial(t_ast_chain *ast, int degree,
 	t_solutions *solutions)
 {
@@ -31,7 +56,14 @@ int	resolve_polynomial(t_ast_chain *ast, int degree,
 	printf("Reduced form: ");
 	while (current)
 	{
-		printf("%c%g * X^%d", (current == ast && current->a < 0)?'-':'\0', (current->a < 0)?-current->a:current->a, current->x.exp_p);
+		#ifdef USE_BONUS
+			#ifdef USE_UNICODE
+			const char *symbol = get_exp_unicode_symbol(current->x.exp_p);
+			printf("%c%g%s%s", (current == ast && current->a < 0)?'-':'\0', (current->a < 0)?-current->a:current->a, symbol?" * ":"", symbol?symbol:" ");
+			#else
+			printf("%c%g * X^%d", (current == ast && current->a < 0)?'-':'\0', (current->a < 0)?-current->a:current->a, current->x.exp_p);
+			#endif
+		#endif
 		if (current->next && current->next->a >= 0)
 			printf(" + ");
 		else if (current->next && current->next->a < 0)

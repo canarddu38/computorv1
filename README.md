@@ -1,15 +1,31 @@
 # computorv1
 42 advanced project - Polynomial equation resolver
 
-## TODO
-- [ ] check div by zero in equations
+## About
+> The goal of this project is to bring us back to the manipulation of elementary mathematical tools, which can be useful in many other subjects of 42.
+> It is not a question of "doing maths to do math", but we will approach more gradually and serenely subjects where math is necessary.
+
+
+## Usage
+```bash
+make
+```
+
+or with bonuses
+```bash
+make bonus
+```
 
 ## Features
+### Mandatory
+- [x] Degree 0, 1, 2 polynomials resolver
+- [x] `A * X^P + B*X^K ...` polynomials parsing
+ 
 ### Bonuses
-- [x] Free Form entry
+- [x] Free form entry
 ---
-- [x] Fraction simplification
+- [x] Fraction simplification when complex roots
 - [x] Display expressions as ascii graph
 - [x] Display calculation steps
 - [x] Display mathematical expressions using unicode chars
-- [ ]
+- [x] Third degree polynomials resolver
