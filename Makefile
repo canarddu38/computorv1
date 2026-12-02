@@ -6,11 +6,11 @@ O_FILES			= $(C_FILES:$(SRCS_DIR)/%.c=$(OBJ_DIR)/%.o)
 C_FLAGS			= -Wall -Wextra -Werror -Iinclude
 
 # bonus math symbols
-C_FLAGS			+= -DUSE_UNICODE
+# C_FLAGS			+= -DUSE_UNICODE
 
 all: $(NAME)
 
-bonus: C_FLAGS += -DUSE_BONUS
+bonus: C_FLAGS += -DUSE_BONUS -DUSE_UNICODE
 bonus: re
 
 $(NAME): $(O_FILES)
